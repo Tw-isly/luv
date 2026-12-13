@@ -272,7 +272,7 @@
       transition: background .2s, border-color .2s, transform .2s;
     }
 
-    .replay[hidden], .replay svg[hidden] { display: none; }
+    .replay[hidden] { visibility: hidden; }
     .replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
     .replay:active { transform: translateY(1px); }
     @media (hover: hover) {
@@ -539,13 +539,10 @@
       </div>
 
       <button class="replay" type="button" hidden>
-        <svg class="replay-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 11a9 9 0 1 1 2 7m-2-7V5m0 6h6"/>
         </svg>
-        <svg class="skip-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" hidden>
-          <path d="m5 6 9 6-9 6V6Zm13 0v12"/>
-        </svg>
-        <span>再看一次</span>
+        <span>再看一遍</span>
       </button>
       <span class="sr-only" role="status"></span>
     </main>
@@ -558,9 +555,6 @@
     const caption = scene.querySelector(".opening");
     const letter = scene.querySelector(".message");
     const replay = scene.querySelector(".replay");
-    const label = replay.querySelector("span");
-    const replayIcon = replay.querySelector(".replay-icon");
-    const skipIcon = replay.querySelector(".skip-icon");
     const status = scene.querySelector('[role="status"]');
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pace = Number(getComputedStyle(scene).getPropertyValue("--pace"));
@@ -579,9 +573,7 @@
       currentFrame = story.length - 1;
       frames[currentFrame].removeAttribute("hidden");
       letter.removeAttribute("aria-hidden");
-      label.textContent = "再看一次";
-      replayIcon.removeAttribute("hidden");
-      skipIcon.setAttribute("hidden", "");
+      replay.hidden = false;
       status.textContent = "晚安信已展开。";
     }
 
@@ -595,14 +587,8 @@
       caption.textContent = story[index].caption;
       status.textContent = story[index].caption;
       letter.setAttribute("aria-hidden", "true");
-      replayIcon.setAttribute("hidden", "");
-      skipIcon.removeAttribute("hidden");
-      if (reducedMotion.matches) {
-        label.textContent = index < story.length - 1 ? "看下一幕" : "打开晚安信";
-      } else {
-        label.textContent = "直接读信";
-        storyTimer = window.setTimeout(nextFrame, story[index].duration * pace);
-      }
+      replay.hidden = true;
+      storyTimer = window.setTimeout(nextFrame, story[index].duration * pace);
     }
 
     function nextFrame() {
@@ -613,21 +599,12 @@
       }
     }
 
-    replay.addEventListener("click", () => {
-      if (!scene.classList.contains("is-story")) {
-        showFrame(0);
-      } else if (reducedMotion.matches) {
-        nextFrame();
-      } else {
-        showLetter();
-      }
-    });
+    replay.addEventListener("click", () => showFrame(0));
 
     reducedMotion.addEventListener("change", () => {
       if (scene.classList.contains("is-story")) showFrame(currentFrame);
     });
 
-    replay.hidden = false;
     showFrame(0);
 
     const music = document.querySelector("#music");
